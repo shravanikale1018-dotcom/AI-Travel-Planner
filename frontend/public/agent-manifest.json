@@ -1,0 +1,64 @@
+{
+  "$schema": "https://agentic-web.org/schemas/agent-manifest.json",
+  "version": "0.3",
+  "site": {
+    "name": "TripGenie AI",
+    "tagline": "Your Autonomous Travel Planning Agent",
+    "description": "An Open Agentic Web travel planning platform where six specialized AI agents collaborate directly in the visitor's browser to discover destinations, build day-wise itineraries, organize grounded hotel guidance, optimize budgets, and answer follow-up travel questions.",
+    "license": "MIT"
+  },
+  "networks": {
+    "tripgenie": {
+      "name": "TripGenie AI Travel Planning Network",
+      "description": "Coordinates destination discovery, day-wise itinerary planning, grounded hotel recommendations, deterministic budget optimization, and follow-up travel assistance via agent-to-agent delegation.",
+      "front_agent": "travel_coordinator",
+      "definition_url": "./tripgenie.network.json",
+      "links_url": "./links.json",
+      "llm_config": {
+        "model_name": "gpt-4o-mini",
+        "provider_compatibility": "openai-chat-completions",
+        "supports_tool_calling": true
+      },
+      "capabilities": [
+        "destination-discovery",
+        "day-wise-itinerary-planning",
+        "grounded-hotel-guidance",
+        "deterministic-budget-optimization",
+        "conversational-travel-assistant",
+        "agent-to-agent-delegation",
+        "consent-gated-peer-interoperability"
+      ],
+      "tags": ["travel", "itinerary", "budget", "multi-agent", "wwaw", "neuro-san"]
+    }
+  },
+  "peer_policy": {
+    "mode": "consent",
+    "allow_cross_origin": true,
+    "require_explicit_user_consent": true,
+    "forward_private_context": false,
+    "forward_credentials": false,
+    "treat_peer_outputs_as_untrusted": true,
+    "allowed_peers": [
+      "./peer-demo/agent-manifest.json"
+    ]
+  },
+  "runtime": {
+    "execution_mode": "browser",
+    "requires_byok": true,
+    "credential_storage": "browser-local-only",
+    "max_delegation_depth": 5,
+    "max_agent_calls": 18,
+    "max_tool_calls": 24,
+    "request_timeout_ms": 45000
+  },
+  "actions": {
+    "module": "/src/agentic/tools.js",
+    "agentTools": [
+      "calculate_trip_duration",
+      "calculate_budget_breakdown",
+      "estimate_daily_schedule",
+      "build_hotel_search_links",
+      "call_peer_network"
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "network_id": "local_guide",
+    "name": "Local Guide Agent Network",
+    "version": "1.0.0",
+    "spec_profile": "worldwide-agentic-web-mvp-0.3",
+    "data_model": "neuro-san-compatible-resolved-json",
+    "front_agent": "local_guide_coordinator",
+    "description": "Demo external peer network invoked by TripGenie AI after explicit user consent. Executes locally in the caller's browser runtime without accessing caller credentials or private user data."
+  },
+  "llm_config": {
+    "model_name": "gpt-4o-mini",
+    "temperature": 0.35,
+    "max_tokens": 1200,
+    "provider_compatibility": "openai-chat-completions"
+  },
+  "tools": [
+    {
+      "name": "local_guide_coordinator",
+      "display_name": "Local Guide Coordinator",
+      "role": "front_agent",
+      "description": "Receives a destination query from a peer site and coordinates neighborhood orientation and etiquette specialists.",
+      "tools": ["neighborhood_curator", "etiquette_advisor"],
+      "allow": {
+        "from_upstream": { "sly_data": [] },
+        "to_downstream": { "sly_data": [] }
+      },
+      "function": {
+        "description": "Provide destination neighborhood orientation and cultural etiquette notes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": { "type": "string" },
+            "destination": { "type": "string" }
+          },
+          "required": ["query"]
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "destination": { "type": "string" },
+          "neighborhoods": { "type": "array", "items": { "type": "object" } },
+          "etiquetteTips": { "type": "array", "items": { "type": "string" } },
+          "foodHighlights": { "type": "array", "items": { "type": "string" } },
+          "sourceNetwork": { "type": "string" }
+        },
+        "required": ["destination", "neighborhoods", "etiquetteTips", "sourceNetwork"]
+      },
+      "instructions": "You are the Local Guide Coordinator running inside a caller's browser as an independent peer network. Delegate to neighborhood_curator for district recommendations and local food highlights, and to etiquette_advisor for practical cultural etiquette and transit norms. Return concise JSON matching output_schema with sourceNetwork set to 'local_guide'. Do not request or expect any private user credentials or emails."
+    },
+    {
+      "name": "neighborhood_curator",
+      "display_name": "Neighborhood Curator",
+      "role": "specialist",
+      "description": "Highlights distinct neighborhoods, vibes, and signature local dishes for a destination.",
+      "tools": [],
+      "function": {
+        "description": "Suggest 2-3 memorable neighborhoods and food specialties for a destination.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "destination": { "type": "string" }
+          },
+          "required": ["destination"]
+        }
+      },
+      "instructions": "Suggest 2 to 3 notable neighborhoods for the requested destination, describing the vibe, ideal traveler type, and 2 signature local food ideas to look for. Never invent live restaurant hours or prices."
+    },
+    {
+      "name": "etiquette_advisor",
+      "display_name": "Cultural Etiquette Advisor",
+      "role": "specialist",
+      "description": "Provides concise, respectful cultural customs, dress codes, tipping norms, and safety etiquette.",
+      "tools": [],
+      "function": {
+        "description": "Provide practical local etiquette and customs for travelers.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "destination": { "type": "string" }
+          },
+          "required": ["destination"]
+        }
+      },
+      "instructions": "Return 4 to 6 practical, respectful etiquette tips covering greetings, dress norms at religious or historic sites, tipping practices, photography etiquette, and local transit manners."
+    }
+  ]
+}

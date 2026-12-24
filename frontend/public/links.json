@@ -1,0 +1,17 @@
+{
+  "version": "0.3",
+  "owner": "TripGenie AI",
+  "description": "Published peer agent-network link map for Open Agentic Web interoperability. Every cross-network call requires explicit user consent and strips credentials and private user context.",
+  "links": {
+    "local_guide_peer": {
+      "name": "Local Guide Demo Peer Network",
+      "manifest_url": "./peer-demo/agent-manifest.json",
+      "network_id": "local_guide",
+      "purpose": "Retrieve destination neighborhood highlights, cultural etiquette tips, and local food orientation from a separate Open Agentic Web agent network.",
+      "requires_consent": true,
+      "forward_credentials": false,
+      "forward_private_context": false,
+      "is_demo_peer": true
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agentic-web.org/schemas/agent-manifest.json",
+  "version": "0.3",
+  "site": {
+    "name": "Local Guide Peer (Hackathon Demo)",
+    "tagline": "Independent Cultural & Neighborhood Agent Network",
+    "description": "A standalone Open Agentic Web peer agent network demonstrating consent-gated interoperability with TripGenie AI. Runs strictly inside the caller's browser runtime with zero server dependency."
+  },
+  "networks": {
+    "local_guide": {
+      "name": "Local Guide Agent Network",
+      "description": "Provides neighborhood orientation, cultural etiquette guidance, and local culinary suggestions for any destination.",
+      "front_agent": "local_guide_coordinator",
+      "definition_url": "./local_guide.network.json",
+      "llm_config": {
+        "model_name": "gpt-4o-mini",
+        "provider_compatibility": "openai-chat-completions",
+        "supports_tool_calling": true
+      },
+      "capabilities": [
+        "neighborhood-orientation",
+        "cultural-etiquette",
+        "local-food-guidance"
+      ],
+      "tags": ["peer-demo", "local-guide", "wwaw"]
+    }
+  },
+  "peer_policy": {
+    "mode": "open",
+    "allow_cross_origin": true,
+    "require_explicit_user_consent": true,
+    "forward_private_context": false,
+    "forward_credentials": false
+  },
+  "runtime": {
+    "execution_mode": "browser",
+    "requires_byok": true,
+    "max_delegation_depth": 3,
+    "max_agent_calls": 6,
+    "max_tool_calls": 6,
+    "request_timeout_ms": 30000
+  }
+}
