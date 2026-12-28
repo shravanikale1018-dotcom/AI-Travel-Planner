@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { requestOtp, verifyOtp } from '../tripApi'
+import { login, register, requestOtp, verifyOtp } from '../tripApi'
 
 function formatDuration(seconds) {
   const minutes = Math.floor(seconds / 60)
@@ -11,6 +11,12 @@ export function AuthScreen({ onAuthenticated, onRetry, connectionError = '' }) {
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
   const [step, setStep] = useState('email')
+  const [authMode, setAuthMode] = useState('otp')
+  const [passwordMode, setPasswordMode] = useState('login')
+  const [password, setPassword] = useState('')
+  const [displayName, setDisplayName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [isPasswordSubmitting, setIsPasswordSubmitting] = useState(false)
   const [isSending, setIsSending] = useState(false)
   const [isVerifying, setIsVerifying] = useState(false)
   const [error, setError] = useState('')
@@ -77,6 +83,32 @@ export function AuthScreen({ onAuthenticated, onRetry, connectionError = '' }) {
     }
   }
 
+  async function handlePasswordSubmit(event) {
+    event.preventDefault()
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError('Enter a valid email address.')
+      return
+    }
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.')
+      return
+    }
+
+    setError('')
+    setIsPasswordSubmitting(true)
+    try {
+      const user = passwordMode === 'register'
+        ? await register(normalizedEmail, password, displayName, phone)
+        : await login(normalizedEmail, password)
+      onAuthenticated(user)
+    } catch (passwordError) {
+      setError(passwordError.message)
+    } finally {
+      setIsPasswordSubmitting(false)
+    }
+  }
+
   function changeEmail() {
     setStep('email')
     setOtp('')
@@ -118,24 +150,66 @@ export function AuthScreen({ onAuthenticated, onRetry, connectionError = '' }) {
             <div className="auth-content">
               <p className="eyebrow">WELCOME BACK</p>
               <h2 id="auth-title">Sign in to<br />your journey.</h2>
-              <p className="auth-description">Enter your email and we’ll send a one-time verification code.</p>
-              <form onSubmit={(event) => { event.preventDefault(); sendCode() }}>
-                <label className="auth-field">
-                  <span>Email address</span>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(event) => { setEmail(event.target.value); setError('') }}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    required
-                  />
-                </label>
-                {error && <p className="auth-message auth-error" role="alert">{error}</p>}
-                <button className="auth-submit" type="submit" disabled={isSending}>
-                  {isSending ? <><span className="spinner" /> Sending code...</> : <>Send OTP <span aria-hidden="true">↗</span></>}
-                </button>
-              </form>
+              <div className="auth-mode-tabs" role="tablist" aria-label="Sign-in method">
+                <button type="button" className={authMode === 'otp' ? 'is-active' : ''} onClick={() => { setAuthMode('otp'); setError('') }}>Email code</button>
+                <button type="button" className={authMode === 'password' ? 'is-active' : ''} onClick={() => { setAuthMode('password'); setError('') }}>Password</button>
+              </div>
+              {authMode === 'password' && (
+                <div className="auth-mode-tabs auth-mode-tabs-secondary" role="tablist" aria-label="Password account action">
+                  <button type="button" className={passwordMode === 'login' ? 'is-active' : ''} onClick={() => { setPasswordMode('login'); setError('') }}>Sign in</button>
+                  <button type="button" className={passwordMode === 'register' ? 'is-active' : ''} onClick={() => { setPasswordMode('register'); setError('') }}>Create account</button>
+                </div>
+              )}
+              <p className="auth-description">
+                {authMode === 'otp'
+                  ? 'Enter your email and we’ll send a one-time verification code.'
+                  : passwordMode === 'register'
+                    ? 'Create a secure account for your saved trips.'
+                    : 'Sign in with your registered email and password.'}
+              </p>
+              {authMode === 'otp' ? (
+                <form onSubmit={(event) => { event.preventDefault(); sendCode() }}>
+                  <label className="auth-field">
+                    <span>Email address</span>
+                    <input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError('') }} placeholder="you@example.com" autoComplete="email" required />
+                  </label>
+                  {error && <p className="auth-message auth-error" role="alert">{error}</p>}
+                  <button className="auth-submit" type="submit" disabled={isSending}>
+                    {isSending ? <><span className="spinner" /> Sending code...</> : <>Send OTP <span aria-hidden="true">↗</span></>}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handlePasswordSubmit}>
+                  {passwordMode === 'register' && (
+                    <label className="auth-field">
+                      <span>Display name</span>
+                      <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Your name" maxLength={80} />
+                    </label>
+                  )}
+                  <label className="auth-field">
+                    <span>Email address</span>
+                    <input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError('') }} placeholder="you@example.com" autoComplete="email" required />
+                  </label>
+                  {passwordMode === 'register' && (
+                    <label className="auth-field">
+                      <span>Phone (optional)</span>
+                      <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91 98765 43210" maxLength={30} />
+                    </label>
+                  )}
+                  <label className="auth-field">
+                    <span>Password</span>
+                    <input type="password" value={password} onChange={(event) => { setPassword(event.target.value); setError('') }} autoComplete={passwordMode === 'register' ? 'new-password' : 'current-password'} minLength={8} maxLength={100} required />
+                  </label>
+                  {error && <p className="auth-message auth-error" role="alert">{error}</p>}
+                  <button className="auth-submit" type="submit" disabled={isPasswordSubmitting}>
+                    {isPasswordSubmitting
+                      ? <><span className="spinner" /> Please wait...</>
+                      : passwordMode === 'register'
+                        ? <>Create account <span aria-hidden="true">↗</span></>
+                        : <>Sign in <span aria-hidden="true">↗</span></>}
+                  </button>
+                </form>
+              )}
               <p className="auth-privacy">We’ll only use this address to secure your account.</p>
             </div>
           ) : (

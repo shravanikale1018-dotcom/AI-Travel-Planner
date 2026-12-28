@@ -204,6 +204,10 @@
 .auth-content h2 { margin: 0; color: #244a51; font-family: var(--display); font-size: 35px; font-weight: 400; line-height: 1.1; }
 .auth-description { margin: 11px 0 25px; color: #75898e; font-size: 10px; line-height: 1.65; }
 .auth-description strong { color: #42676d; font-weight: 700; overflow-wrap: anywhere; }
+.auth-mode-tabs { display: grid; grid-template-columns: repeat(2,1fr); gap: 4px; margin: 0 0 10px; padding: 4px; border-radius: 5px; background: #edf4f4; }
+.auth-mode-tabs-secondary { grid-template-columns: repeat(2,1fr); margin-bottom: 14px; background: #f6f9f9; }
+.auth-mode-tabs button { min-height: 34px; border: 0; border-radius: 4px; background: transparent; color: #668187; font: 700 9px var(--body); cursor: pointer; }
+.auth-mode-tabs button.is-active { background: #fff; color: #1d7778; box-shadow: 0 2px 8px rgba(31,89,93,.08); }
 .auth-field { display: flex; flex-direction: column; gap: 7px; }
 .auth-field > span { color: #4e6c72; font-size: 9px; font-weight: 700; }
 .auth-field input { width: 100%; height: 43px; padding: 0 12px; border: 1px solid #dce7e9; border-radius: 4px; outline: none; background: #fbfdfd; color: #294c52; font: 11px var(--body); }
@@ -226,6 +230,38 @@
 .auth-icon { width: 31px; height: 31px; margin-bottom: 19px; display: grid; place-items: center; border-radius: 50%; background: #fff0e9; color: #a9533e; font-weight: 700; }
 .auth-footer { margin: 16px 0 0; color: #95a6a9; font-size: 7px; font-weight: 700; letter-spacing: 1.15px; text-align: center; }
 .auth-footer span { padding: 0 5px; color: #4e9896; }
+.hotel-search-grid,.expense-form { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+.hotel-search-grid .submit-button,.expense-form .submit-button { align-self:end; }
+.hotel-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.hotel-card,.booking-card,.expense-list article,.admin-stat-grid article { border:1px solid #dde8e8; border-radius:8px; background:#fff; }
+.hotel-card { padding:16px; }
+.hotel-card-head { display:flex; justify-content:space-between; gap:12px; }
+.hotel-card-head h3,.booking-card h3 { margin:4px 0; color:#244a51; font-family:var(--display); }
+.hotel-card-head p,.room-row span,.booking-card p,.expense-list p { margin:0; color:#73878b; font-size:9px; }
+.hotel-category { color:#258281; font-size:8px; font-weight:800; text-transform:uppercase; }
+.hotel-description { min-height:42px; color:#557076; font-size:10px; line-height:1.6; }
+.hotel-amenities { display:flex; flex-wrap:wrap; gap:5px; }
+.hotel-amenities span { padding:5px 7px; border-radius:20px; background:#edf5f3; color:#47716e; font-size:8px; }
+.room-list { display:flex; flex-direction:column; gap:7px; margin-top:12px; }
+.room-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; padding:9px; border-top:1px solid #edf2f2; }
+.room-row div { display:flex; flex-direction:column; }
+.room-row button,.booking-card button,.expense-list button { border:0; border-radius:4px; background:#257d7d; color:#fff; padding:8px 10px; font-size:9px; cursor:pointer; }
+.budget-summary,.admin-stat-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0 18px; }
+.budget-summary div,.admin-stat-grid article { display:flex; flex-direction:column; gap:5px; padding:14px; border:1px solid #dde8e8; border-radius:7px; background:#fff; }
+.budget-summary span,.admin-stat-grid span { color:#73878b; font-size:9px; }
+.budget-summary strong,.admin-stat-grid strong { color:#244a51; font-size:20px; }
+.budget-summary .over-budget { color:#a84d3e; }
+.expense-list { display:flex; flex-direction:column; gap:8px; }
+.expense-list article { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; padding:10px 12px; }
+.expense-list article div { display:flex; flex-direction:column; }
+.booking-list { display:flex; flex-direction:column; gap:9px; }
+.booking-card { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(150px,.8fr) auto auto; align-items:center; gap:12px; padding:13px; }
+.booking-status { display:inline-block; margin-bottom:4px; padding:4px 7px; border-radius:20px; font-size:8px; font-weight:800; }
+.booking-confirmed { background:#eaf7ef; color:#397653; }
+.booking-pending { background:#fff5dc; color:#806a32; }
+.booking-cancelled { background:#f7ece9; color:#985744; }
+.profile-card { max-width:620px; }
+.profile-email { color:#5d767b; font-size:11px; }
 .auth-checking { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 10px; background: #f5f8f9; color: #71858a; font-size: 11px; }
 .auth-checking .spinner { width: 17px; height: 17px; border-color: #d8e5e6; border-top-color: var(--teal); }
 .account-email { max-width: 180px; overflow: hidden; color: #688186; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
@@ -308,6 +344,10 @@
   .field-row-three { grid-template-columns: 1fr 1fr; }
   .field-row-three .field:last-child { grid-column: 1 / -1; }
   .inner-page-heading { align-items: flex-start; }
+  .hotel-search-grid,.expense-form,.hotel-card-grid,.budget-summary,.admin-stat-grid { grid-template-columns:1fr; }
+  .room-row { grid-template-columns:1fr auto; }
+  .booking-card { grid-template-columns:1fr; }
+  .expense-list article { grid-template-columns:1fr auto; }
   .coming-panel { padding: 28px 22px; }
   .workspace-footer { min-height: 45px; padding: 0 17px; font-size: 7px; }
   .auth-screen { padding: 0; background: #fff; }

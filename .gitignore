@@ -1,4 +1,6 @@
 HELP.md
+
+# Environment variables and secrets
 target/
 .env
 .env.*
@@ -9,9 +11,14 @@ target/
 startup-error.txt
 hs_err_pid*
 replay_pid*
+
+# Maven wrapper
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+
+# Java build files
+*.class
 
 ### STS ###
 .apt_generated
@@ -23,7 +30,7 @@ replay_pid*
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -40,3 +47,16 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Frontend dependencies and build ###
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+**/node_modules/
+**/dist/
+**/build/
+
+### OS files ###
+.DS_Store
+Thumbs.db

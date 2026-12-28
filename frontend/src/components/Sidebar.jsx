@@ -1,6 +1,7 @@
-export function Sidebar({ items, activeSection, isOpen, onNavigate, onClose, isAuthenticated }) {
+export function Sidebar({ items, activeSection, isOpen, onNavigate, onClose, isAuthenticated, userRole }) {
   const publicItems = items.filter((item) => !item.requiresAuth)
-  const accountItems = items.filter((item) => item.requiresAuth)
+  const accountItems = items.filter((item) =>
+    item.requiresAuth && (!item.adminOnly || userRole === 'ADMIN'))
 
   return (
     <>

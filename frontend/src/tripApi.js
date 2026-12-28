@@ -103,6 +103,33 @@ export async function verifyOtp(email, otp) {
   return user
 }
 
+export async function register(email, password, displayName, phone) {
+  const user = await request('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ email, password, displayName, phone }),
+  })
+  csrfToken = null
+  await refreshCsrfToken()
+  return user
+}
+
+export async function login(email, password) {
+  const user = await request('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  })
+  csrfToken = null
+  await refreshCsrfToken()
+  return user
+}
+
+export function updateProfile(profile) {
+  return request('/auth/profile', {
+    method: 'PUT',
+    body: JSON.stringify(profile),
+  })
+}
+
 export function getCurrentUser() {
   return request('/auth/me')
 }
@@ -179,5 +206,74 @@ export function createAgentLog(log) {
 export function deleteAgentLog(id) {
   return request(`/agent-logs/${id}`, {
     method: 'DELETE',
+  })
+}
+
+export function searchHotels(params = {}) {
+  const query = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== '' && value !== null && value !== undefined) query.set(key, String(value))
+  })
+  const suffix = query.toString() ? `?${query.toString()}` : ''
+  return request(`/hotels${suffix}`)
+}
+
+export function getHotel(id) {
+  return request(`/hotels/${id}`)
+}
+
+export function getTripExpenses(tripId) {
+  return request(`/trips/${tripId}/expenses`)
+}
+
+export function getBudgetSummary(tripId) {
+  return request(`/trips/${tripId}/expenses/summary`)
+}
+
+export function addTripExpense(tripId, expense) {
+  return request(`/trips/${tripId}/expenses`, {
+    method: 'POST',
+    body: JSON.stringify(expense),
+  })
+}
+
+export function deleteTripExpense(tripId, expenseId) {
+  return request(`/trips/${tripId}/expenses/${expenseId}`, { method: 'DELETE' })
+}
+
+export function getBookings() {
+  return request('/bookings')
+}
+
+export function createBooking(booking) {
+  return request('/bookings', {
+    method: 'POST',
+    body: JSON.stringify(booking),
+  })
+}
+
+export function cancelBooking(id) {
+  return request(`/bookings/${id}/cancel`, { method: 'POST' })
+}
+
+export function generateGeminiItinerary(input) {
+  return request('/ai/itinerary', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+export function getAdminBookings() {
+  return request('/admin/bookings')
+}
+
+export function cancelAdminBooking(id) {
+  return request(`/admin/bookings/${id}/cancel`, { method: 'POST' })
+}
+
+export function createAdminHotel(hotel) {
+  return request('/admin/hotels', {
+    method: 'POST',
+    body: JSON.stringify(hotel),
   })
 }

@@ -41,6 +41,11 @@ import { SmartPlannerForm } from './components/SmartPlannerForm'
 import { TravelChat } from './components/TravelChat'
 import { TravelResultsView } from './components/TravelResultsView'
 import { TripList } from './components/TripList'
+import { HotelSearchView } from './components/HotelSearchView'
+import { BookingsView } from './components/BookingsView'
+import { BudgetView } from './components/BudgetView'
+import { ProfileView } from './components/ProfileView'
+import { AdminView } from './components/AdminView'
 import './App.css'
 import './tripgenie.css'
 
@@ -51,6 +56,11 @@ const NAVIGATION = [
   { id: 'explorer', label: 'Agent Explorer', icon: 'A' },
   { id: 'peer', label: 'Peer Demo', icon: 'P' },
   { id: 'trips', label: 'My Trips', icon: 'T', requiresAuth: true },
+  { id: 'hotels', label: 'Hotels', icon: 'O', requiresAuth: true },
+  { id: 'bookings', label: 'Bookings', icon: 'B', requiresAuth: true },
+  { id: 'budget', label: 'Budget', icon: '$', requiresAuth: true },
+  { id: 'profile', label: 'Profile', icon: 'U', requiresAuth: true },
+  { id: 'admin', label: 'Admin', icon: 'A', requiresAuth: true, adminOnly: true },
 ]
 
 function App() {
@@ -391,6 +401,7 @@ function App() {
         onNavigate={navigateTo}
         onClose={() => setIsSidebarOpen(false)}
         isAuthenticated={Boolean(user)}
+        userRole={user?.role}
       />
 
       <div className="workspace">
@@ -607,6 +618,43 @@ function App() {
                 )}
               </>
             )}
+          </main>
+        )}
+
+        {activeSection === 'hotels' && (
+          <main className="page-content inner-page">
+            <div className="page-heading inner-page-heading">
+              <div><p className="eyebrow">LIVE INVENTORY</p><h1>Find a <em>Stay.</em></h1><p className="page-subtitle">Search database hotel inventory and create a room reservation.</p></div>
+            </div>
+            <HotelSearchView user={user} onRequireAuth={() => setAuthModalOpen(true)} />
+          </main>
+        )}
+
+        {activeSection === 'bookings' && (
+          <main className="page-content inner-page">
+            <div className="page-heading inner-page-heading"><div><p className="eyebrow">AUTHENTICATED ACCOUNT</p><h1>My <em>Bookings.</em></h1></div></div>
+            {user ? <BookingsView /> : <div className="empty-state"><h3>Sign in to view bookings.</h3><button className="button button-primary" type="button" onClick={() => setAuthModalOpen(true)}>Sign in ↗</button></div>}
+          </main>
+        )}
+
+        {activeSection === 'budget' && (
+          <main className="page-content inner-page">
+            <div className="page-heading inner-page-heading"><div><p className="eyebrow">TRIP FINANCES</p><h1>Budget &amp; <em>Expenses.</em></h1></div></div>
+            {user ? <BudgetView trips={trips} /> : <div className="empty-state"><h3>Sign in to track a trip budget.</h3><button className="button button-primary" type="button" onClick={() => setAuthModalOpen(true)}>Sign in ↗</button></div>}
+          </main>
+        )}
+
+        {activeSection === 'profile' && (
+          <main className="page-content inner-page">
+            <div className="page-heading inner-page-heading"><div><p className="eyebrow">ACCOUNT SETTINGS</p><h1>My <em>Profile.</em></h1></div></div>
+            {user ? <ProfileView user={user} onUpdated={setUser} /> : <div className="empty-state"><h3>Sign in to edit your profile.</h3><button className="button button-primary" type="button" onClick={() => setAuthModalOpen(true)}>Sign in ↗</button></div>}
+          </main>
+        )}
+
+        {activeSection === 'admin' && (
+          <main className="page-content inner-page">
+            <div className="page-heading inner-page-heading"><div><p className="eyebrow">ADMINISTRATION</p><h1>Hotel <em>Operations.</em></h1></div></div>
+            {user?.role === 'ADMIN' ? <AdminView /> : <div className="empty-state"><h3>Administrator access required.</h3></div>}
           </main>
         )}
 
